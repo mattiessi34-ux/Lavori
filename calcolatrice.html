@@ -1,81 +1,110 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <title>Calcolatrice Senza Eval</title>
+  <meta charset="UTF-8">
+  <title>Calcolatrice</title>
 </head>
 <body>
 
-    <h2>Calcolatrice Semplice</h2>
-    
-    <input type="text" id="campoTesto">
-    
-    
-    <div style="margin-top: 10px;">
-        <button onclick="aggiungiSegno('+')">+</button>
-        <button onclick="aggiungiSegno('-')">-</button>
-        <button onclick="aggiungiSegno('*')">*</button>
-        <button onclick="aggiungiSegno('/')">/</button>
-        <button onclick="calcolaRisultato()">Calcola</button>
-    </div>
+  <table border="1" cellpadding="10" cellspacing="2">
+    <tr>
+      <td colspan="4" align="right">
+        <b id="display">0</b>
+      </td>
+    </tr>
+    <tr>
+      <td><button onclick="aggiungiNumero('7')">7</button></td>
+      <td><button onclick="aggiungiNumero('8')">8</button></td>
+      <td><button onclick="aggiungiNumero('9')">9</button></td>
+      <td><button onclick="impostaOperatore('/')">/</button></td>
+    </tr>
+    <tr>
+      <td><button onclick="aggiungiNumero('4')">4</button></td>
+      <td><button onclick="aggiungiNumero('5')">5</button></td>
+      <td><button onclick="aggiungiNumero('6')">6</button></td>
+      <td><button onclick="impostaOperatore('*')">*</button></td>
+    </tr>
+    <tr>
+      <td><button onclick="aggiungiNumero('1')">1</button></td>
+      <td><button onclick="aggiungiNumero('2')">2</button></td>
+      <td><button onclick="aggiungiNumero('3')">3</button></td>
+      <td><button onclick="impostaOperatore('-')">-</button></td>
+    </tr>
+    <tr>
+      <td><button onclick="azzera()">C</button></td>
+      <td><button onclick="aggiungiNumero('0')">0</button></td>
+      <td><button onclick="calcola()">=</button></td>
+      <td><button onclick="impostaOperatore('+')">+</button></td>
+    </tr>
+  </table>
 
-    <div id="boxRisultato" style="margin-top: 15px; font-weight: bold;"></div>
+  <script>
+    let attuale = '0';
+    let precedente = '';
+    let operatore = '';
+    let resetDisplay = false;
 
-    <script>
-       
-        function aggiungiSegno(segno) {
-            document.getElementById("campoTesto").value += segno;
+    const display = document.getElementById('display');
+
+    function aggiorna() {
+      display.textContent = attuale;
+    }
+
+    function aggiungiNumero(num) {
+      if (attuale === '0' || resetDisplay) {
+        attuale = num;
+        resetDisplay = false;
+      } else {
+        attuale += num;
+      }
+      aggiorna();
+    }
+
+    function impostaOperatore(op) {
+      if (operatore && !resetDisplay) {
+        calcola();
+      }
+      precedente = attuale;
+      operatore = op;
+      resetDisplay = true;
+    }
+
+    function calcola() {
+      if (!operatore || !precedente) return;
+
+      const a = parseFloat(precedente);
+      const b = parseFloat(attuale);
+      let risultato = 0;
+
+      if (operatore === '+') risultato = a + b;
+      if (operatore === '-') risultato = a - b;
+      if (operatore === '*') risultato = a * b;
+      if (operatore === '/') {
+        if (b === 0) {
+          attuale = 'Errore';
+          precedente = '';
+          operatore = '';
+          resetDisplay = true;
+          aggiorna();
+          return;
         }
+        risultato = a / b;
+      }
 
-        function calcolaRisultato() {
-            let espressione = document.getElementById("campoTesto").value;
-            let box = document.getElementById("boxRisultato");
-            
-            let operatore = "";
-            
-          
-            if (espressione.includes('+')) operatore = '+';
-            else if (espressione.includes('-')) operatore = '-';
-            else if (espressione.includes('*')) operatore = '*';
-            else if (espressione.includes('/')) operatore = '/';
+      attuale = String(risultato);
+      precedente = '';
+      operatore = '';
+      resetDisplay = true;
+      aggiorna();
+    }
 
-            
-            let parti = espressione.split(operatore);
-            let num1 = Number(parti[0]);
-            let num2 = Number(parti[1]);
-            let totale = 0;
-
-            
-            switch (operatore) {
-                case '+':
-                    totale = num1 + num2;
-                    break;
-                case '-':
-                    totale = num1 - num2;
-                    break;
-                case '*':
-                    totale = num1 * num2;
-                    break;
-                case '/':
-                    if (num2 === 0) {
-                        box.innerText = "Errore: non puoi dividere per zero!";
-                        return;
-                    }
-                    totale = num1 / num2;
-                    break;
-                default:
-                    box.innerText = "Errore: inserisci un'operazione valida (+, -, *, /)";
-                    return;
-            }
-
-            
-            if (isNaN(totale)) {
-                box.innerText = "C'è un errore nei numeri inseriti!";
-            } else {
-                box.innerText = "Risultato: " + totale;
-            }
-        }
-    </script>
+    function azzera() {
+      attuale = '0';
+      precedente = '';
+      operatore = '';
+      aggiorna();
+    }
+  </script>
 
 </body>
 </html>
