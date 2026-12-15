@@ -4,11 +4,179 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MiniShop</title>
-  <link rel="stylesheet" href="stile.css">
   <link rel="stylesheet" href="https://printjs-4de6.kxcdn.com/print.min.css">
   <script src="https://printjs-4de6.kxcdn.com/print.min.js"></script>
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding-bottom: 3rem;
+    }
+
+    header {
+      background-color: #1e293b;
+      color: white;
+      padding: 1.2rem;
+      text-align: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .contenitore {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .box {
+      background: white;
+      padding: 1.8rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+
+    h2 {
+      margin-bottom: 1.2rem;
+      color: #1e293b;
+      border-bottom: 2px solid #3b82f6;
+      padding-bottom: 0.4rem;
+      display: inline-block;
+    }
+
+    .campo {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    button {
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #2563eb;
+    }
+
+    .griglia {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .card {
+      background: white;
+      padding: 1.4rem;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .card h3 {
+      margin-bottom: 0.4rem;
+    }
+
+    .prezzo {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #3b82f6;
+      margin: 1rem 0;
+    }
+
+    #area-scontrino {
+      background: #ffffff;
+      border: 2px dashed #64748b;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .riga {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0;
+      border-bottom: 1px dotted #cbd5e1;
+    }
+
+    .totale {
+      text-align: right;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 1rem;
+    }
+
+    .errore {
+      color: #dc2626;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+    }
+
+    .btn-verde {
+      background-color: #10b981;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-verde:hover {
+      background-color: #059669;
+    }
+
+    .btn-grigio {
+      background-color: #64748b;
+    }
+
+    .btn-grigio:hover {
+      background-color: #475569;
+    }
+
+    @media (max-width: 600px) {
+      .box {
+        padding: 1.2rem;
+      }
+    }
+  </style>
 </head>
-<body onload="mostraProdotti()">
+<body onload="caricaNegozio()">
 
   <header>
     <h1>MiniShop</h1>
@@ -18,101 +186,94 @@
 
     <!-- 1. INSERIMENTO -->
     <div class="box">
-      <h2>Inserisci Prodotto</h2>
-
-      <div class="gruppo-form">
+      <h2>Inserisci Oggetto</h2>
+      <div class="campo">
         <label>Nome</label>
         <input type="text" id="nome">
       </div>
-
-      <div class="gruppo-form">
+      <div class="campo">
         <label>Descrizione</label>
         <input type="text" id="descrizione">
       </div>
-
-      <div class="gruppo-form">
+      <div class="campo">
         <label>Prezzo (€)</label>
         <input type="number" id="prezzo" step="0.01">
       </div>
-
-      <button onclick="salvaProdotto()">Salva</button>
+      <button onclick="aggiungiOggetto()">Salva Oggetto</button>
     </div>
 
-    <!-- 2. NEGOZIO -->
-    <div style="margin-top: 2rem;">
+    <!-- 2. CATALOGO -->
+    <div>
       <h2>Negozio</h2>
-      <div id="vetrina" class="griglia-prodotti"></div>
+      <div id="catalogo" class="griglia"></div>
     </div>
 
     <!-- 3. SCONTRINO -->
-    <div class="box" style="margin-top: 2rem;">
+    <div class="box">
       <h2>Scontrino</h2>
-
-      <div class="gruppo-form">
+      <div class="campo">
         <label>Nome e Cognome</label>
         <input type="text" id="cliente">
       </div>
-
-      <div class="gruppo-form">
+      <div class="campo">
         <label>Email</label>
         <input type="text" id="email">
       </div>
-
-      <div class="gruppo-form">
+      <div class="campo">
         <label>CAP</label>
         <input type="text" id="cap">
       </div>
 
-      <p id="errore-form" class="messaggio-errore"></p>
-      <button onclick="generaScontrino()">Genera Scontrino</button>
+      <p id="msg-errore" class="errore"></p>
+      <button onclick="creaScontrino()">Genera Scontrino</button>
 
-      <div id="contenitore-ricevuta" style="display: none;">
+      <div id="box-ricevuta" style="display: none;">
         <div id="area-scontrino">
-          <h3 style="text-align: center;">MINISHOP</h3>
-          <div id="dati-cliente-stampa"></div>
+          <h3 style="text-align: center; margin-bottom: 1rem;">MINISHOP</h3>
+          <div id="info-cliente" style="margin-bottom: 1rem;"></div>
           <hr>
-          <div id="lista-acquisto-stampa"></div>
-          <div id="totale-stampa" class="totale-scontrino"></div>
+          <div id="elenco-spesa"></div>
+          <div id="totale-spesa" class="totale"></div>
         </div>
 
-        <button class="btn-stampa" onclick="printJS('area-scontrino', 'html')">Stampa</button>
-        <button style="background-color: #64748b; margin-top: 0.5rem;" onclick="svuotaCarrello()">Svuota Carrello</button>
+        <button class="btn-verde" onclick="printJS('area-scontrino', 'html')">Stampa Scontrino</button>
+        <button class="btn-grigio" onclick="resetCarrello()">Svuota Carrello</button>
       </div>
     </div>
 
   </div>
 
   <script>
-    function salvaProdotto() {
+    function aggiungiOggetto() {
       let nome = document.getElementById("nome").value;
       let desc = document.getElementById("descrizione").value;
       let prezzo = document.getElementById("prezzo").value;
 
       if (nome == "" || desc == "" || prezzo == "") {
-        alert("Compila tutti i campi!");
+        alert("Inserisci tutti i dati");
         return;
       }
 
-      let nuovo = nome + "|" + desc + "|" + prezzo;
-      let elenco = localStorage.getItem("prodotti_salvati");
+      let prodotto = nome + "|" + desc + "|" + prezzo;
+      let salvati = localStorage.getItem("oggetti");
 
-      if (elenco == null) {
-        localStorage.setItem("prodotti_salvati", nuovo);
+      if (salvati == null) {
+        localStorage.setItem("oggetti", prodotto);
       } else {
-        localStorage.setItem("prodotti_salvati", elenco + ";" + nuovo);
+        localStorage.setItem("oggetti", salvati + ";" + prodotto);
       }
 
       document.getElementById("nome").value = "";
       document.getElementById("descrizione").value = "";
       document.getElementById("prezzo").value = "";
 
-      mostraProdotti();
+      caricaNegozio();
     }
 
-    function mostraProdotti() {
-      let dati = localStorage.getItem("prodotti_salvati");
-      let vetrina = document.getElementById("vetrina");
-      vetrina.innerHTML = "";
+    function caricaNegozio() {
+      let dati = localStorage.getItem("oggetti");
+      let catalogo = document.getElementById("catalogo");
+      catalogo.innerHTML = "";
 
       if (dati == null || dati == "") {
         return;
@@ -121,89 +282,89 @@
       let lista = dati.split(";");
 
       for (let i = 0; i < lista.length; i++) {
-        let pezzi = lista[i].split("|");
-        vetrina.innerHTML += `
-          <div class="card-prodotto">
+        let info = lista[i].split("|");
+        catalogo.innerHTML += `
+          <div class="card">
             <div>
-              <h3>${pezzi[0]}</h3>
-              <p>${pezzi[1]}</p>
+              <h3>${info[0]}</h3>
+              <p>${info[1]}</p>
             </div>
             <div>
-              <div class="prezzo">€ ${pezzi[2]}</div>
-              <button onclick="aggiungi('${pezzi[0]}', '${pezzi[2]}')">Acquista</button>
+              <div class="prezzo">€ ${info[2]}</div>
+              <button onclick="compra('${info[0]}', '${info[2]}')">Acquista</button>
             </div>
           </div>
         `;
       }
     }
 
-    function aggiungi(nome, prezzo) {
-      let articolo = nome + "|" + prezzo;
-      let carrello = localStorage.getItem("carrello");
+    function compra(nome, prezzo) {
+      let voce = nome + "|" + prezzo;
+      let carrello = localStorage.getItem("spesa");
 
       if (carrello == null) {
-        localStorage.setItem("carrello", articolo);
+        localStorage.setItem("spesa", voce);
       } else {
-        localStorage.setItem("carrello", carrello + ";" + articolo);
+        localStorage.setItem("spesa", carrello + ";" + voce);
       }
 
-      alert("Aggiunto al carrello!");
+      alert("Prodotto aggiunto al carrello");
     }
 
-    function generaScontrino() {
+    function creaScontrino() {
       let cliente = document.getElementById("cliente").value;
       let email = document.getElementById("email").value;
       let cap = document.getElementById("cap").value;
-      let errore = document.getElementById("errore-form");
+      let errore = document.getElementById("msg-errore");
 
-      let regexNome = new RegExp("^[a-zA-Z\\s]{3,}$");
-      let regexEmail = new RegExp("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
-      let regexCap = new RegExp("^[0-9]{5}$");
+      let regNome = new RegExp("^[a-zA-Z\\s]{3,}$");
+      let regEmail = new RegExp("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+      let regCap = new RegExp("^[0-9]{5}$");
 
-      if (!regexNome.test(cliente)) {
-        errore.innerText = "Nome non valido";
+      if (!regNome.test(cliente)) {
+        errore.innerText = "Inserisci un nome valido (solo lettere)";
         return;
       }
-      if (!regexEmail.test(email)) {
-        errore.innerText = "Email non valida";
+      if (!regEmail.test(email)) {
+        errore.innerText = "Inserisci un'email valida";
         return;
       }
-      if (!regexCap.test(cap)) {
-        errore.innerText = "CAP non valido";
+      if (!regCap.test(cap)) {
+        errore.innerText = "Il CAP deve avere 5 numeri";
         return;
       }
 
       errore.innerText = "";
 
-      let carrello = localStorage.getItem("carrello");
+      let carrello = localStorage.getItem("spesa");
       if (carrello == null || carrello == "") {
-        alert("Carrello vuoto!");
+        alert("Il carrello è vuoto");
         return;
       }
 
-      document.getElementById("dati-cliente-stampa").innerHTML = 
+      document.getElementById("info-cliente").innerHTML = 
         "Cliente: " + cliente + "<br>Email: " + email + "<br>CAP: " + cap;
 
-      let lista = carrello.split(";");
-      let html = "";
-      let totale = 0;
+      let righe = carrello.split(";");
+      let testoHtml = "";
+      let somma = 0;
 
-      for (let i = 0; i < lista.length; i++) {
-        let pezzi = lista[i].split("|");
-        let prezzo = parseFloat(pezzi[1]);
-        totale = totale + prezzo;
+      for (let i = 0; i < righe.length; i++) {
+        let dati = righe[i].split("|");
+        let costo = parseFloat(dati[1]);
+        somma = somma + costo;
 
-        html += `<div class="riga-scontrino"><span>${pezzi[0]}</span><span>€ ${prezzo.toFixed(2)}</span></div>`;
+        testoHtml += `<div class="riga"><span>${dati[0]}</span><span>€ ${costo.toFixed(2)}</span></div>`;
       }
 
-      document.getElementById("lista-acquisto-stampa").innerHTML = html;
-      document.getElementById("totale-stampa").innerText = "TOTALE: € " + totale.toFixed(2);
-      document.getElementById("contenitore-ricevuta").style.display = "block";
+      document.getElementById("elenco-spesa").innerHTML = testoHtml;
+      document.getElementById("totale-spesa").innerText = "TOTALE: € " + somma.toFixed(2);
+      document.getElementById("box-ricevuta").style.display = "block";
     }
 
-    function svuotaCarrello() {
-      localStorage.removeItem("carrello");
-      document.getElementById("contenitore-ricevuta").style.display = "none";
+    function resetCarrello() {
+      localStorage.removeItem("spesa");
+      document.getElementById("box-ricevuta").style.display = "none";
     }
   </script>
 
