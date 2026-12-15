@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniShop - E-commerce</title>
+  <link rel="stylesheet" href="stile.css">
+  
+  <!-- Libreria Print.js -->
+  <link rel="stylesheet" href="https://printjs-4de6.kxcdn.com/print.min.css">
+  <script src="https://printjs-4de6.kxcdn.com/print.min.js"></script>
+</head>
+<body onload="mostraProdotti()">
+
+  <header>
+    <h1>MiniShop</h1>
+    <p style="color: #64748b; font-weight: 600;">Il tuo e-commerce semplice</p>
+  </header>
+
+  <div class="contenitore">
+
+    <!-- 1. INSERIMENTO OGGETTI DI VENDITA -->
+    <div class="box">
+      <h2>1. Inserisci un nuovo prodotto</h2>
+      <p style="margin-bottom: 1rem; color: #64748b;">Aggiungi un articolo al catalogo del negozio.</p>
+
+      <div class="gruppo-form">
+        <label for="nome">Nome Oggetto</label>
+        <input type="text" id="nome" placeholder="Es. Cuffie Bluetooth">
+      </div>
+
+      <div class="gruppo-form">
+        <label for="descrizione">Breve Descrizione</label>
+        <input type="text" id="descrizione" placeholder="Es. Colore nero, batteria 20 ore">
+      </div>
+
+      <div class="gruppo-form">
+        <label for="prezzo">Prezzo (€)</label>
+        <input type="number" id="prezzo" placeholder="Es. 29.99" step="0.01">
+      </div>
+
+      <button onclick="salvaProdotto()">Salva Prodotto</button>
+      <p id="avviso" style="margin-top: 1rem; font-weight: bold; color: green;"></p>
+    </div>
+
+    <!-- 2. PUBBLICAZIONE OGGETTI -->
+    <div style="margin-top: 2.5rem;">
+      <h2>2. Catalogo Prodotti</h2>
+      <p id="stato-carrello" style="color: #2563eb; font-weight: bold; margin-top: 0.5rem;"></p>
+      <div id="vetrina" class="griglia-prodotti"></div>
+    </div>
+
+    <!-- 3. SCONTRINO DELL'ACQUISTO -->
+    <div class="box" style="margin-top: 2.5rem;">
+      <h2>3. Dati Cliente e Scontrino</h2>
+      <p style="margin-bottom: 1rem; color: #64748b;">Compila i campi per generare e stampare la ricevuta.</p>
+
+      <div class="gruppo-form">
+        <label for="cliente">Nome e Cognome</label>
+        <input type="text" id="cliente" placeholder="Es. Mario Rossi">
+      </div>
+
+      <div class="gruppo-form">
+        <label for="email">Email</label>
+        <input type="text" id="email" placeholder="Es. mario@email.it">
+      </div>
+
+      <div class="gruppo-form">
+        <label for="cap">CAP (5 numeri)</label>
+        <input type="text" id="cap" placeholder="Es. 20017">
+      </div>
+
+      <p id="errore-form" class="messaggio-errore"></p>
+      <button onclick="generaScontrino()">Genera Scontrino</button>
+
+      <!-- Area ricevuta -->
+      <div id="contenitore-ricevuta" style="display: none;">
+        <div id="area-scontrino">
+          <h3 style="text-align: center;">MINISHOP S.R.L.</h3>
+          <p style="text-align: center; margin-bottom: 1rem;">Ricevuta Fiscale</p>
+          <div id="dati-cliente-stampa" style="margin-bottom: 1rem;"></div>
+          <hr>
+          <div id="lista-acquisto-stampa"></div>
+          <div id="totale-stampa" class="totale-scontrino"></div>
+        </div>
+
+        <button class="btn-stampa" onclick="printJS('area-scontrino', 'html')">Stampa Scontrino</button>
+        <button style="background-color: #64748b; margin-top: 0.5rem;" onclick="svuotaCarrello()">Nuovo Acquisto (Svuota Carrello)</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CODICE JAVASCRIPT -->
+  <script>
+    // Salva un nuovo prodotto nel localStorage
+    function salvaProdotto() {
+      let nome = document.getElementById("nome").value;
+      let desc = document.getElementById("descrizione").value;
+      let prezzo = document.getElementById("prezzo").value;
+
+      if (nome == "" || desc == "" || prezzo == "") {
+        alert("Compila tutti i campi!");
+        return;
+      }
+
+      let nuovoProdotto = nome + "|" + desc + "|" + prezzo;
+      let elencoAttuale = localStorage.getItem("prodotti_salvati");
+
+      if (elencoAttuale == null) {
+        localStorage.setItem("prodotti_salvati", nuovoProdotto);
+      } else {
+        localStorage.setItem("prodotti_salvati", elencoAttuale + ";" + nuovoProdotto);
+      }
+
+      document.getElementById("nome").value = "";
+      document.getElementById("descrizione").value = "";
+      document.getElementById("prezzo").value = "";
+      document.getElementById("avviso").innerText = "Prodotto inserito nel catalogo!";
+
+      // Aggiorno subito la vetrina qui sotto
+      mostraProdotti();
+    }
+
+    // Legge i prodotti dal localStorage e li mostra nella griglia
+    function mostraProdotti() {
+      let dati = localStorage.getItem("prodotti_salvati");
+      let vetrina = document.getElementById("vetrina");
+      vetrina.innerHTML = "";
+
+      if (dati == null || dati == "") {
+        vetrina.innerHTML = "<p>Nessun prodotto disponibile. Inseriscine uno qui sopra!</p>";
+        return;
+      }
+
+      let listaProdotti = dati.split(";");
+
+      for (let i = 0; i < listaProdotti.length; i++) {
+        let dettagli = listaProdotti[i].split("|");
+        let nome = dettagli[0];
+        let desc = dettagli[1];
+        let prezzo = dettagli[2];
+
+        vetrina.innerHTML += `
+          <div class="card-prodotto">
+            <div>
+              <h3>${nome}</h3>
+              <p style="color: #64748b; font-size: 0.9rem;">${desc}</p>
+            </div>
+            <div>
+              <div class="prezzo">€ ${prezzo}</div>
+              <button onclick="aggiungiAlCarrello('${nome}', '${prezzo}')">Acquista</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Aggiunge un articolo al carrello nel localStorage
+    function aggiungiAlCarrello(nome, prezzo) {
+      let articolo = nome + "|" + prezzo;
+      let carrello = localStorage.getItem("carrello");
+
+      if (carrello == null) {
+        localStorage.setItem("carrello", articolo);
+      } else {
+        localStorage.setItem("carrello", carrello + ";" + articolo);
+      }
+
+      document.getElementById("stato-carrello").innerText = "Hai aggiunto '" + nome + "' al carrello!";
+    }
+
+    // Controlla i dati con RegExp e genera lo scontrino
+    function generaScontrino() {
+      let cliente = document.getElementById("cliente").value;
+      let email = document.getElementById("email").value;
+      let cap = document.getElementById("cap").value;
+      let boxErrore = document.getElementById("errore-form");
+
+      let regexNome = new RegExp("^[a-zA-Z\\s]{3,}$");
+      let regexEmail = new RegExp("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+      let regexCap = new RegExp("^[0-9]{5}$");
+
+      if (!regexNome.test(cliente)) {
+        boxErrore.innerText = "Errore: Inserisci un nome valido (solo lettere, minimo 3 caratteri).";
+        return;
+      }
+      if (!regexEmail.test(email)) {
+        boxErrore.innerText = "Errore: Inserisci un indirizzo email valido.";
+        return;
+      }
+      if (!regexCap.test(cap)) {
+        boxErrore.innerText = "Errore: Il CAP deve essere composto da 5 numeri.";
+        return;
+      }
+
+      boxErrore.innerText = "";
+
+      let carrello = localStorage.getItem("carrello");
+      if (carrello == null || carrello == "") {
+        alert("Il carrello è vuoto! Clicca su 'Acquista' su almeno un prodotto.");
+        return;
+      }
+
+      document.getElementById("dati-cliente-stampa").innerHTML = 
+        "<strong>Cliente:</strong> " + cliente + "<br>" +
+        "<strong>Email:</strong> " + email + "<br>" +
+        "<strong>CAP:</strong> " + cap;
+
+      let listaArticoli = carrello.split(";");
+      let htmlArticoli = "";
+      let totale = 0;
+
+      for (let i = 0; i < listaArticoli.length; i++) {
+        let pezzo = listaArticoli[i].split("|");
+        let nomeArticolo = pezzo[0];
+        let prezzoArticolo = parseFloat(pezzo[1]);
+
+        totale = totale + prezzoArticolo;
+
+        htmlArticoli += `
+          <div class="riga-scontrino">
+            <span>${nomeArticolo}</span>
+            <span>€ ${prezzoArticolo.toFixed(2)}</span>
+          </div>
+        `;
+      }
+
+      document.getElementById("lista-acquisto-stampa").innerHTML = htmlArticoli;
+      document.getElementById("totale-stampa").innerText = "TOTALE: € " + totale.toFixed(2);
+
+      document.getElementById("contenitore-ricevuta").style.display = "block";
+    }
+
+    // Svuota il carrello per un nuovo ordine
+    function svuotaCarrello() {
+      localStorage.removeItem("carrello");
+      document.getElementById("contenitore-ricevuta").style.display = "none";
+      document.getElementById("stato-carrello").innerText = "";
+      alert("Carrello svuotato!");
+    }
+  </script>
+
+</body>
+</html>
